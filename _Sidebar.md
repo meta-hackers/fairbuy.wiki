@@ -5,3 +5,5 @@
 - [[Architecture]]
 
 [Source repository](https://github.com/meta-hackers/fairbuy)
+
+- [[Audio: STT and TTS|Audio]]

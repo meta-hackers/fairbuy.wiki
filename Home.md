@@ -37,3 +37,7 @@ The “Build for Your World” theme fits an assistant that turns everyday const
 ## Status and contributions
 
 This repository contains project documentation only; it is not a commitment to release. Before implementation, validate data access, terms of use, account/model access, privacy, event rules, and connector feasibility. Do not add credentials, personal data, or unverified offers.
+
+## Audio
+
+See [[Audio: STT and TTS|Audio]] for service-side transcription with Modal or ElevenLabs and text-to-speech options, including Edge.

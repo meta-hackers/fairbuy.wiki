@@ -1,0 +1,7 @@
+## FairBuy
+
+- [[Home]]
+- [[Product Proposal|Product-Proposal]]
+- [[Architecture]]
+
+[Source repository](https://github.com/meta-hackers/fairbuy)

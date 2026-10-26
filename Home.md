@@ -41,3 +41,7 @@ This repository contains project documentation only; it is not a commitment to r
 ## Audio
 
 See [[Audio: STT and TTS|Audio]] for service-side transcription with Modal or ElevenLabs and text-to-speech options, including Edge.
+
+## Selection logic
+
+See [[Product Selection Logic|Selection-Logic]] for profiles, clarification, source selection, feasibility filtering and explainable recommendations.

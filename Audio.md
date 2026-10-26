@@ -88,3 +88,7 @@ Checked on 26 October 2026:
 - [Azure AI Speech](https://azure.microsoft.com/products/ai-services/ai-speech)
 
 See also [[Architecture]] and [[Product Proposal|Product-Proposal]].
+
+## Detailed setup guide
+
+See [[Modal Whisper Setup|Modal-Whisper-Setup]] for deployment, official Proxy Token authentication from Render, validation and troubleshooting.

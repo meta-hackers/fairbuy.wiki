@@ -56,6 +56,18 @@ Explore opt-in background runs to detect price changes and find additional selle
 
 No service in this list is asserted to be integrated, free, approved for purchase or currently accessible. Open Icecat is a specification source candidate; Brave is a discovery candidate; offer sources still need separate validation.
 
+## Extensions with Crawlora
+
+Explore possible FairBuy extensions using **Crawlora**. This is an investigation item requested by Alberto, not a confirmed integration or an assertion about Crawlora's capabilities.
+
+Potential use cases to assess:
+
+- Extend supported-source discovery and retrieval of product information where access is permitted.
+- Feed normalized product and offer evidence into the existing deterministic comparison engine.
+- Support feedback-triggered searches and opt-in price/new-seller monitoring, if suitable capabilities are available.
+
+Before choosing an implementation, identify the exact project/service and official documentation; verify APIs or extension mechanisms, supported sources, licensing, privacy, costs, rate limits and maintenance status. Assess these use cases against actual capabilities rather than assuming support. Crawlora would not remove source-specific access restrictions or the need to verify sellers and prices.
+
 ## Suggested investigation order
 
 1. Choose the pilot country and define the minimum seller/source registry.

@@ -14,3 +14,5 @@
 - [[Guided Shopping UX|Guided-Shopping-UX]]
 
 - [[Gaming PC Demo: Slides and Video|Gaming-PC-Demo]]
+
+- [[Pain Points and Opportunities|Pain-Points-and-Opportunities]]

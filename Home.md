@@ -45,3 +45,11 @@ See [[Audio: STT and TTS|Audio]] for service-side transcription with Modal or El
 ## Selection logic
 
 See [[Product Selection Logic|Selection-Logic]] for profiles, clarification, source selection, feasibility filtering and explainable recommendations.
+
+## Guided shopping experience
+
+See [[Guided Shopping UX|Guided-Shopping-UX]] for the gaming-PC journey: interactive requirements, progressive product cards, retailer badges, rejection feedback, adaptive highlighting and final seller comparison.
+
+## Demo materials
+
+See [[Gaming PC Demo: Slides and Video|Gaming-PC-Demo]] for the original 13-slide PowerPoint, walkthrough video and searchable slide text.

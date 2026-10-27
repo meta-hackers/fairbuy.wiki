@@ -10,3 +10,7 @@
 - [[Modal Whisper Setup|Modal-Whisper-Setup]]
 
 - [[Product Selection Logic|Selection-Logic]]
+
+- [[Guided Shopping UX|Guided-Shopping-UX]]
+
+- [[Gaming PC Demo: Slides and Video|Gaming-PC-Demo]]

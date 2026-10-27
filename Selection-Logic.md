@@ -152,3 +152,7 @@ Conceptual records:
 AI interprets requests and extracts data. Backend rules handle validation, feasibility, arithmetic and ranking. No autonomous purchases, seller contacts or booking actions are introduced by this design.
 
 See [[Product Proposal|Product-Proposal]], [[Architecture]] and [[Audio: STT and TTS|Audio]].
+
+## Interactive discovery and feedback
+
+See [[Guided Shopping UX|Guided-Shopping-UX]] for the proposed interface and feedback loop. Explicit feedback updates editable preferences or confirmed hard constraints; feasibility checks run again before ranking.

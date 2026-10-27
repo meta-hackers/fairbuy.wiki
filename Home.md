@@ -52,4 +52,4 @@ See [[Guided Shopping UX|Guided-Shopping-UX]] for the gaming-PC journey: interac
 
 ## Demo materials
 
-See [[Gaming PC Demo: Slides and Video|Gaming-PC-Demo]] for the original 13-slide PowerPoint, walkthrough video and searchable slide text.
+See [[Gaming PC Demo: Slides and Video|Gaming-PC-Demo]] for the original 13-slide PowerPoint, inline walkthrough preview and visual slide gallery.

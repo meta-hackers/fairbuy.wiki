@@ -69,3 +69,9 @@ For the MVP, implement only the new/used electronics journey in one city. Flight
 **PWA frontend + NestJS service on Render + Supabase for data and authentication + one AI provider route.** Frontend hosting and any separate worker deployment remain implementation decisions. Marketplace access, model availability, and hosting costs must be validated before implementation.
 
 Keep the first version small: a usable end-to-end comparison matters more than connecting every marketplace or sponsor.
+
+## Marketplace adapter pattern (from team discussion, 27.10)
+
+Each marketplace gets its own **plugin/adapter** (e.g. Facebook Marketplace adapter, Tutti.ch adapter, etc.). To fetch info from a marketplace, use its specific adapter. This isolates maintenance: a broken scraper/parser affects only one adapter.
+
+Optional future idea (not MVP): per-adapter **health monitor** with heartbeat, Spring Actuator style, exposing adapter status (up/down, last successful fetch, error rate).

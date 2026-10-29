@@ -1,5 +1,7 @@
 # Audio: Speech-to-Text and Text-to-Speech
 
+> **Optional supporting scope.** This technical exploration is not required by the current [Ask → Configure → Discover ↔ Learn → Buy flow](Guided-Shopping-UX). See [Reference and Backlog](Reference-and-Backlog).
+
 > Proposed options, not deployed integrations. Speech processing runs on the service side, not in the browser. The PWA only records audio and plays responses. Provider access, prices, credits, and terms must be confirmed before implementation.
 
 ## Experience we want

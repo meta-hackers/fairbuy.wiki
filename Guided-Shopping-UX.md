@@ -1,83 +1,100 @@
 # Guided Shopping UX
 
-> Proposed UX, documented on 2026-10-27 from Alberto's gaming-PC example. This describes intended behaviour, not an implemented feature or confirmed retailer integration.
+> Current product decisions, 29 October 2026. Intended behaviour, not a claim of implemented features or confirmed retailer integrations. This replaces the previous hard-filter and optional-dismissal-feedback design.
 
-## Core idea
+## Journey at a glance
 
-FairBuy is a shopping advisor that learns from user feedback. Separate two decisions: **find the right product**, then **find the best offer for that exact product**. This flow complements [[Product Selection Logic|Selection-Logic]]; existing feasibility and evidence rules still apply.
+**Ask → Configure → Discover ↔ Learn → Buy**
 
-## 1. Start with a need
+```mermaid
+flowchart LR
+    Ask[Ask: free-form chat] --> Configure[Configure: review preferences and budget]
+    Configure --> Discover[Discover: progressive TopK results]
+    Discover -->|Dismiss product| Learn[Learn: feedback modal]
+    Learn -->|Required reason updates preferences and matches| Discover
+    Discover -->|Select product| Buy[Buy: compare retailer offers]
+```
 
-The user asks: “I want a new gaming PC.” FairBuy asks targeted category-specific questions, such as games, target resolution/FPS, required features and exclusions. Clarify whether the budget includes peripherals when relevant.
+Learn is a modal on top of Discover, not a separate full-page stage. The underlying discovery context stays visible.
 
-## 2. Define requirements interactively
+## 1. Ask: understand the need
 
-Provide a minimum/maximum budget slider with editable numeric inputs, explicit currency, feature controls and an “avoid” field. Distinguish mandatory requirements from preferences. A minimum spending target should not silently exclude cheaper suitable products unless explicitly made a hard constraint. Let the user review and edit the brief.
+Start with an unstructured conversation, such as “I want a gaming PC.” The chatbot extracts the goal and relevant preferences, asking follow-ups until there is enough information for a useful initial search. It is not a fixed questionnaire and does not need an exhaustive specification: loose preferences are acceptable because Learn will refine them later.
 
-## 3. Discover products progressively
+**Output:** an initial shopping brief ready for user review.
 
-Show product cards one by one as results arrive, while indicating whether the search is ongoing or partial. Each card contains:
+## 2. Configure: review the brief and set the budget
 
-- Exact model and configuration, important specifications and condition.
-- Observed price range across comparable offers, with the price basis identified.
-- Multiple retailer tags, for example Amazon, Galaxus and MediaWorld, only when a corresponding offer was actually retrieved.
-- Match explanation, availability, source links, retrieval time and unknown data.
-- A dismiss button marked ✕.
+Show the extracted requirements in an editable form. Let the user correct missing or misunderstood details and enter price limits/range with an explicit currency. Slider versus numeric input is an implementation choice, not an agreed requirement.
 
-Retailer names are illustrative, not a claim of integrations. Group identical products across retailers into one card. Different GPUs, memory configurations or conditions must not be merged into a misleading price range. Distinguish item-only ranges from delivered totals and do not claim exhaustive market coverage.
+All requirements, including price limits, are **soft preferences**. They guide relevance and ranking rather than automatically eliminating products. Do not add a mandatory-versus-optional constraint mode to this flow.
 
-## 4. Dismiss and capture feedback
+**Output:** the reviewed preference set and budget used to start Discover.
 
-Clicking ✕ dismisses the proposal and opens a short, skippable question: “Why isn't this right for you?” Generate relevant choices from that product's attributes:
+## 3. Discover: see products as they arrive
+
+Search begins and products appear progressively, one after another. Show whether discovery is still running, partial or complete.
+
+Each product card includes:
+
+- Exact product/model and configuration, with relevant attributes and condition.
+- A **price range across retrieved retailer offers** for the same product, variant and condition, with currency and a clear shipping/price basis.
+- A **percentage match**, optionally paired with Strong match, Good match or Poor match.
+- A polished, personalized explanation: “I thought you would like this because you asked for…” Connect real attributes to the user's goals and explain important compromises.
+- Product selection and dismissal actions. Source links, freshness and unknown information remain available without overwhelming the card.
+
+Use **TopK**, not exact-match-only retrieval. For example, five relevant candidates including two weaker matches are preferable to only three strict matches. Products above budget or below a requested specification can remain visible with a lower score and an explicit tradeoff. The chosen K and match-label thresholds are implementation choices still to define.
+
+Do not merge different configurations or conditions into misleading price ranges. Retailer badges must refer to retrieved offers. Unknown facts are not satisfied preferences and partial source coverage is not the whole market.
+
+**Output:** an evolving shortlist the user can explore, reject or select.
+
+## 4. Learn: explain a dismissal and improve discovery
+
+When the user dismisses a product, open a modal over Discover asking why. Offer contextual reasons, for example:
 
 - Too expensive.
-- Specification XXX is not good enough, for example insufficient RAM.
-- Specification YYY is something I want to avoid, for example a particular GPU.
-- Type your reason.
+- Not enough RAM.
+- Too large or heavy.
+- I do not like this design.
+- A free-text reason.
 
-Allow multiple reasons and provide Undo. Dismissing without a reason must remain possible and must not invent a preference.
+**A reason is required to complete the dismissal.** The modal may be cancelled, leaving the product undiscarded; there is no skip-and-dismiss path.
 
-## 5. Adapt the comparison visibly
+Translate the reason into a new or refined soft preference. Keep the interpretation visible and editable, especially when free text is ambiguous. Do not infer that rejecting one model means rejecting its entire brand.
 
-Use explicit feedback to update rankings and highlight other products that may no longer fit. Give cards a background treatment plus a text label and explanation; never rely on colour alone:
+Return to Discover, recalculate the visible products' percentage matches, labels and explanations, and continue/refine retrieval as needed. This should discover better alternatives when appropriate, not merely reshuffle a fixed set. Keep confirmed dismissals out of that request's results; an Undo action is a useful reversible design option.
 
-| Treatment | Meaning | Example explanation |
-|---|---|---|
-| Green | Strong match among feasible products | Meets requirements and preferred RAM |
-| Amber | Possible compromise on a preference | 16 GB RAM; you prefer 32 GB |
-| Red | Known conflict with a mandatory requirement | Below your required 32 GB RAM |
-| Neutral | Insufficient evidence | RAM capacity not verified |
+**Output:** updated preferences and a visibly improved discovery iteration, without resetting the journey.
 
-A red product is excluded from the feasible recommendations, not merely given a lower score. It may remain visible in a clearly separated excluded section for explanation. Unknown evidence is not a verified match.
+## 5. Buy: compare sellers for the selected product
 
-One dismissal must not silently become a universal hard rule. “Too expensive” may change ranking, while an explicit “Never show PCs above CHF 1,500” changes the ceiling. If free-text feedback is ambiguous, ask a targeted clarification before changing a mandatory constraint. Keep learned preferences visible, editable and reversible. New searches and card updates must respect the revised brief without automatically relaxing existing constraints.
+Clicking a product opens where it can be bought, with all retrieved retailer offers and their individual prices. Compare the exact configuration and condition selected, not unrelated cheaper variants.
 
-## 6. Choose the exact product and compare sellers
+Where the offer source provides them, show shipping costs/times, insurance, accepted payment methods, stock and other useful purchase details. These enrich the final comparison but are secondary to the Discover/Learn loop. They are not assumed available for free or from every provider; missing details remain unknown.
 
-Once the user selects a product, show purchase offers for that exact configuration and condition, cheapest to most expensive by **total payable price**, including shipping and known mandatory charges. Show the breakdown, currency, retailer, marketplace seller when relevant, stock status, delivery estimate, warranty/returns, link and last-checked time.
+Distinguish item price from known delivered total. Offers with unknown shipping cannot be presented as a confirmed cheapest delivered option. Refresh stale information where supported and provide retailer links. Buy means helping the user choose where to purchase, not autonomous checkout or payment.
 
-Keep offers with unknown decisive costs in a separate “total not confirmed” group rather than presenting them as the cheapest. Refresh stale prices and availability. Alternative configurations remain alternative products, not cheaper offers for the selected product. The user follows the retailer link and decides independently; this flow does not authorize checkout or seller contact.
+## Example: a gaming PC
 
-## Example interaction
+1. **Ask:** “I want a gaming PC for 1440p.” Chat gathers games, performance expectations and other preferences.
+2. **Configure:** the user reviews the brief and enters a preferred budget up to CHF 1,500.
+3. **Discover:** five products arrive with retailer price ranges, match percentages and individualized explanations. A CHF 1,580 option may appear with its budget compromise clearly shown.
+4. **Learn:** the user dismisses a 16 GB model and chooses “Not enough RAM.” The modal records a preference for more RAM, clarifying the desired amount if necessary.
+5. **Discover:** scores and explanations change; higher-RAM options rise and new candidates may arrive. Lower-RAM options can still be weaker matches rather than automatic exclusions.
+6. **Buy:** the user selects an exact configuration and compares retailer offers and available delivery/payment details.
 
-1. User requests a gaming PC and sets a budget and requirements.
-2. Cards appear progressively, with observed price ranges and retailer badges.
-3. User rejects a 16 GB RAM model and says “RAM is not enough.”
-4. FairBuy clarifies whether 32 GB is mandatory or preferred if not explicit.
-5. Other 16 GB cards become amber for a preference, or move to excluded/red for a hard requirement, with explanations.
-6. User chooses an exact 32 GB configuration and sees comparable retailer offers ordered by confirmed delivered total.
+All amounts and products in this example are synthetic.
 
 ## Acceptance criteria
 
-- Budget can be edited with either slider or numeric input; hard and soft requirements are distinct.
-- Cards appear progressively and group only genuinely comparable product offers.
-- Every retailer badge and price range is backed by retrieved evidence or explicitly labelled demo fixtures.
-- Dismissal supports contextual reasons, free text, skip and Undo.
-- Feedback updates relevant cards with accessible labels and explanations; hard constraints are never silently inferred or relaxed.
-- Unknown specifications remain unknown and cannot receive a verified-match label.
-- Selected-product offers use comparable variants, conditions and total-cost bases, with unknown totals separated.
-- This is documented product behaviour, not a claim that the UI, connectors or learning loop already exist.
+- Ask uses free-form conversation and can proceed with incomplete but useful preferences.
+- Configure allows reviewing requirements and setting price limits, treated as soft preferences.
+- Discover streams product cards with comparable-offer price ranges, percentage matches and personalized explanations.
+- TopK includes clearly explained compromises instead of dropping every imperfect match.
+- Learn is a modal on Discover; completing a dismissal requires a listed or free-text reason.
+- Feedback updates preferences, recalculates matches and continues/refines discovery.
+- Buy shows offers for the selected product; additional commercial details appear only when available.
+- Unknown data and illustrative fixtures are labelled; no feature or integration is claimed implemented by this document.
 
-## Visual walkthrough
-
-See [[Gaming PC Demo: Slides and Video|Gaming-PC-Demo]] for the original presentation and video illustrating this journey, plus notes on illustrative scoring and requirement consistency.
+See [Selection Logic](Selection-Logic), [Architecture](Architecture) and [Gaming PC Demo](Gaming-PC-Demo).

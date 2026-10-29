@@ -75,10 +75,12 @@ Visual previews captured from the supplied walkthrough, in presentation order. C
 
 See [[Guided Shopping UX|Guided-Shopping-UX]] and [[Product Selection Logic|Selection-Logic]]. The deck visualizes the request, configuration, progressive discovery, dismissal feedback, fit highlighting, product choice and retailer comparison loop.
 
-### Concept details to resolve before implementation
+### Alignment with the current decisions (29 October 2026)
 
-- Slide 4 calls RTX 4070 or better a must-have, while subsequent discovery slides call it preferred and show lower GPUs. The final interface must consistently distinguish hard requirements from preferences.
-- Slide 10 illustrates learning a GPU rule from rejection. Apply a hard exclusion only if that intention is explicit or clarified; keep inferred preferences editable.
-- Match percentages are demonstration labels, not a validated scoring method. Known hard failures must not remain feasible merely because their overall match score is high.
-- A price range crossing the budget does not disqualify every offer: evaluate exact delivered totals individually. Retailer badges and totals require source evidence in a live implementation.
-- The closing “BUY” stage means choosing and following a retailer link, not autonomous checkout.
+The original assets above remain unchanged. Their wording is historical; the current [user flow](Guided-Shopping-UX) governs the intended product behaviour:
+
+- “Must-have” wording in the slides means a strong **soft preference**, not a hard exclusion. Lower-specification products can remain as weaker TopK matches.
+- Rejection feedback updates preferences, not hard filters. Completing a dismissal requires a reason through the Learn modal.
+- Match percentages illustrate the intended fit display; the formula and Strong/Good/Poor thresholds remain to be defined.
+- Price ranges group comparable offers across retailers. Above-budget products can still appear with the compromise made explicit.
+- Buy means comparing retailer offers and following a purchase link, not autonomous checkout.

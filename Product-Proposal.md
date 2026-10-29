@@ -1,4 +1,6 @@
-# FairBuy :  Product and MVP Proposal
+# Historical Product and MVP Proposal
+
+> **Historical proposal, superseded on 29 October 2026.** Preserved for background, not the current specification. Hard-constraint filtering, former MVP boundaries and old acceptance criteria below no longer define the agreed experience. Read [Guided Shopping UX](Guided-Shopping-UX) and [Selection Logic](Selection-Logic): all user requirements are soft preferences, Discover uses TopK, and dismissal requires a reason. Event/provider details are historical, not freshly verified.
 
 > **Proposal document, not a specification of a system that has been built.** Hackathon references are stated as of October 26, 2026; API, model, credit, and service availability must be verified against the relevant accounts and official sources before implementation. All offers and figures in demonstrations are synthetic.
 

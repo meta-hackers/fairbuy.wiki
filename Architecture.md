@@ -1,77 +1,52 @@
 # Architecture
 
-> High-level target architecture, not an implemented system. For product scope and detailed design considerations, see the [proposal](Product-Proposal).
+> Target design aligned with the 29 October 2026 product decisions. Components and providers below are design candidates, not verified deployments or integrations.
 
-## What we expect to build
-
-A personal shopping assistant that turns a user's needs into a clear comparison of feasible options. It should explain the real cost and tradeoffs, show where information comes from, and leave the purchase decision to the user.
+## Support the learning loop
 
 ```mermaid
 flowchart TD
-    User[User] --> PWA[PWA: request and comparison]
-    PWA --> Auth[Supabase Auth]
-    PWA --> API[NestJS backend on Render]
-    API --> Data[Supabase Postgres]
-    API --> Connectors[Source connectors]
-    API --> AI[Meta model integration]
-    Connectors --> Sources[Authorized sources or labeled demo fixtures]
-    API --> Ranking[Feasibility and ranking rules]
-    Ranking --> API
-    API --> PWA
+    UI[Client: Ask / Configure / Discover / Buy] --> API[Backend orchestration]
+    Modal[Learn modal over Discover] --> API
+    API --> Brief[Versioned preferences and feedback]
+    API --> Search[Progressive search through source adapters]
+    Search --> Normalize[Products, variants, offers and evidence]
+    Normalize --> Rank[Soft-preference scoring and TopK]
+    Brief --> Rank
+    Rank --> Results[Percentage matches and personalized explanations]
+    Results --> UI
+    API --> Offers[Selected-product retailer comparison]
+    Offers --> UI
 ```
 
-## Main building blocks
+## Responsibilities
 
-| Component | Expected responsibility |
+| Component | Responsibility |
 |---|---|
-| **PWA** | Mobile-friendly interface for describing a need, adding links or screenshots, setting constraints, and comparing results. |
-| **NestJS backend on Render** | Coordinate searches and analysis, enforce access permissions, track comparison progress, and return a consistent result. |
-| **Supabase Auth** | Sign-in and user identity. The backend validates identity before accessing private comparisons. |
-| **Supabase Postgres** | Store preferences, comparisons, offers, source evidence, and processing status, with user-level data isolation. |
-| **Source connectors** | Bring information from supported, authorized sources into a common format. Manual inputs and clearly labeled fixtures support the MVP. |
-| **AI integration** | Interpret requests, clarify preferences, and extract structured facts from text or supported images. Start with one suitable Meta model route, subject to access and capability verification. |
-| **Comparison engine** | Apply hard constraints, calculate known total costs, and rank feasible options with an understandable explanation. Rules, not the language model, determine feasibility and numerical ranking. |
+| Conversation / Ask | Understand free-form needs and gather enough information to start. |
+| Configure | Review/edit the extracted brief and price preferences. |
+| Search orchestration | Retrieve candidates progressively; refine or continue after feedback. |
+| Source adapters | Isolate source-specific access, parsing, freshness and failures. Adapter examples are not promised integrations. |
+| Product/offer normalization | Distinguish product identity from retailer offers; group exact variants and conditions. |
+| Recommendation engine | Score soft preferences, return TopK and recalculate after Learn; no hard filtering of user requirements. |
+| Explanation layer | Explain why each product fits and disclose compromises using supported evidence. |
+| Feedback handler | Require a dismissal reason, update editable preferences and preserve request versions. |
+| Buy comparison | List offers for the selected product with prices and additional commercial data where available. |
 
-Supabase Storage may be added for uploaded screenshots when needed. Extra workers or infrastructure should be introduced only when the MVP requires them.
+AI can interpret chat and feedback and help produce grounded explanations. Numerical scoring, price arithmetic and exact-variant matching should remain reproducible and inspectable. The precise ranking formula is still open.
 
-## Expected user journey
+## State and delivery
 
-1. **Describe the need:** the user provides a request, budget, preferences, and any hard constraints.
-2. **Collect options:** the backend uses user-submitted material and available connectors.
-3. **Understand and normalize:** AI extracts relevant attributes; the system records evidence and missing information. The user can correct errors.
-4. **Compare:** deterministic rules exclude infeasible options and explain costs and tradeoffs.
-5. **Present the choice:** the PWA shows alternatives, sources, freshness, and uncertainty. The user decides what to do next.
+Conceptual records: shopping request, versioned preference set, product, retailer offer, evidence, dismissal feedback and evaluation. Keep products separate from offers so Discover can show a retailer price range and Buy can show individual offers without confusing variants.
 
-Longer comparisons can run as background jobs with visible progress, rather than requiring a single blocking request.
+Return results as they arrive, with search status. A feedback update produces a new preference version; recompute existing cards and prevent old search responses from replacing the latest evaluation. Retrieval may continue in the background of the current session; opt-in long-term monitoring is separate backlog scope.
 
-## One core, different shopping scenarios
+## Technology candidates
 
-The same comparison flow should support category-specific inputs and rules:
+The earlier stack proposal is **PWA + NestJS on Render + Supabase Auth/Postgres + an AI provider route**, with source-specific adapters. These are supporting implementation choices, not new requirements introduced by the flow. Provider access and source coverage need validation. See [Reference and Backlog](Reference-and-Backlog) for optional audio and API investigations.
 
-- **New products:** specifications, compatibility, delivered price, warranty, returns, and support.
-- **Used goods:** condition, missing accessories, pickup travel, and uncertainty.
-- **Flights:** door-to-door costs and timing across airlines and departure airports, including the earliest permitted departure from home.
-- **Food:** an equivalent basket across delivery services and restaurant-direct, including applicable fees and availability.
+## Boundaries
 
-For the MVP, implement only the new/used electronics journey in one city. Flights and food remain extensions, not promised live integrations.
+Keep credentials server-side, isolate user data and treat source content as data. Record provenance, freshness and unknowns; label synthetic fixtures. Buy provides information and retailer links, not autonomous checkout, payment, bookings or seller contact.
 
-## Boundaries we want to preserve
-
-- Keep provider credentials and privileged database access on the backend.
-- Keep each user's private data isolated and collect only what is needed.
-- Treat source content as data, never as instructions for the agent.
-- Distinguish verified facts, seller claims, estimates, and unknowns.
-- Label demo fixtures and avoid implying complete market coverage or guaranteed live prices.
-- Do not perform checkout, payments, seller messaging, or bookings.
-
-## Deployment shape
-
-**PWA frontend + NestJS service on Render + Supabase for data and authentication + one AI provider route.** Frontend hosting and any separate worker deployment remain implementation decisions. Marketplace access, model availability, and hosting costs must be validated before implementation.
-
-Keep the first version small: a usable end-to-end comparison matters more than connecting every marketplace or sponsor.
-
-## Marketplace adapter pattern (from team discussion, 27.10)
-
-Each marketplace gets its own **plugin/adapter** (e.g. Facebook Marketplace adapter, Tutti.ch adapter, etc.). To fetch info from a marketplace, use its specific adapter. This isolates maintenance: a broken scraper/parser affects only one adapter.
-
-Optional future idea (not MVP): per-adapter **health monitor** with heartbeat, Spring Actuator style, exposing adapter status (up/down, last successful fetch, error rate).
+The generic platform starts with a strong technology-product focus. Other categories, multi-city expansion and per-adapter health monitoring remain secondary exploration work.

@@ -2,6 +2,8 @@
 
 > Planning notes from Alberto, 2026-10-27. These are risks, opportunities and investigation candidates, not implemented features or verified API coverage. Provider access, terms, geographic coverage and commercial conditions still need validation.
 
+> **Supporting investigations, not core flow requirements.** Product behaviour follows the [29 October flow](Guided-Shopping-UX); all user requirements are soft preferences and discovery uses TopK. See [Reference and Backlog](Reference-and-Backlog).
+
 ## Pain points
 
 ### 1. Scraping is not always permitted
@@ -34,11 +36,11 @@ Let the user submit a photo or screenshot. Explore Meta multimodal models for id
 
 ### Deterministic decision engine
 
-Use AI for interpretation, clarification and evidence extraction. Keep hard constraints, variant matching, arithmetic, delivered-cost comparisons and ranking rules deterministic and explainable. Version rules and evaluations so a user can see why feedback changed the results. Unknown data must remain unknown; a high match score cannot override a failed mandatory requirement.
+Use AI for interpretation, clarification and evidence extraction. Keep variant matching, arithmetic, delivered-cost comparisons and soft-preference scoring reproducible and explainable. Version rules and evaluations so a user can see why feedback changed the results. Unknown data must remain unknown; a high match score must not conceal a mismatch. User requirements are soft preferences, not exclusion rules.
 
 ### Search again after a product is dismissed
 
-A dismissal with explicit feedback should update the current request and may trigger a bounded new search for better alternatives. Do not simply reorder an unchanged shortlist when new constraints justify retrieval. Avoid repeating dismissed products within the request; allow Undo and preference editing. Debounce repeated actions, reuse fresh results and respect provider limits. A dismissal without a reason must not invent a hard filter.
+A dismissal with explicit feedback should update the current request and may trigger a bounded new search for better alternatives. Do not simply reorder an unchanged shortlist when updated preferences justify retrieval. Avoid repeating dismissed products within the request; allow Undo and preference editing. Debounce repeated actions, reuse fresh results and respect provider limits. The Learn modal requires a listed or free-text reason to complete dismissal. Cancelling leaves the product undiscarded.
 
 ### Background discovery and price monitoring
 

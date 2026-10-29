@@ -1,59 +1,42 @@
 # FairBuy
 
-**Choose the best purchase, not just the lowest price.**
+**A personal shopping advisor that learns what matters to you.**
 
-FairBuy is a personal shopping assistant concept: it compares feasible options based on total cost, compatibility, and fit with a person’s preferences. It distinguishes verified facts from seller claims, shows sources and uncertainty, and leaves the final decision to the user.
+Describe a need, review your preferences, discover products and teach FairBuy through feedback. Then compare sellers for the product you choose. The platform is generic; technology products are the initial focus because their attributes and offers are easier to handle.
 
-> **Status:** concept and documentation only; this is not a working application and does not show current offers. All example figures are synthetic. No purchases, seller contacts, or bookings are made.
+> Product decisions updated on **29 October 2026**. These pages describe the intended experience, not verified implementation or live integrations. Example products, prices and scores are illustrative unless explicitly backed by retrieved sources.
 
-## Proposed MVP
+## The flow
 
-A focused comparison of new and used electronics in one city, starting from URLs or screenshots submitted by the user. Structured extraction (using Meta vision only after access has been verified), normalized specifications, deterministic feasibility filtering, and an explainable ranking. Use one legitimate live connector if genuinely available; otherwise use clearly labeled fixtures.
+**Ask → Configure → Discover ↔ Learn → Buy**
 
-The full proposal covers flows, architecture, schema, security, a three-minute demo, a synthetic comparison table, acceptance criteria, adversarial cases, and a ten-day plan: [read the proposal](Product-Proposal).
+| Stage | What happens |
+|---|---|
+| **Ask** | An open-ended chatbot conversation gathers enough requirements to start. |
+| **Configure** | The user reviews and edits the extracted requirements and sets a price range/budget. |
+| **Discover** | Products arrive progressively, with retailer price ranges, percentage matches and personalized reasons. |
+| **Learn** | A modal over Discover collects a required dismissal reason, updates preferences and feeds the next discovery iteration. |
+| **Buy** | Selecting a product opens its retailer offers and available purchase details. |
 
-## Principles
+[Read the full journey and example](Guided-Shopping-UX).
 
-- **Feasibility before scoring:** hard constraints (compatibility, maximum budget, schedule) eliminate options that cannot work.
-- **Total cost and suitability:** delivered price, applicable charges, warranty, returns, support, and relevant costs/risks.
-- **Visible provenance:** source, retrieval time, availability, currency, confidence, and missing data.
-- **AI assists, but does not decide:** the model extracts and clarifies; deterministic rules filter and rank. Users can correct the data.
-- **No irreversible actions:** no checkout, seller messages, or automatic bookings.
+## Product rules
 
-## Product vision
+- **Preferences, not hard filters.** Budget and requested attributes affect ranking. A product may exceed them if its compromises are clearly explained.
+- **TopK discovery.** Prefer a useful shortlist, including weaker matches, over only a few exact matches. Five results with two compromises can be better than three results. Never invent products to fill the list.
+- **Explain the fit.** Show a percentage and optionally Strong match, Good match or Poor match, with a compelling explanation grounded in the user's request.
+- **Learn through rejection.** Dismissing a result requires a reason from a list or free text. Recalculate matches and refine or continue the search.
+- **Products first, sellers second.** Discover groups offers for the same product into a price range; Buy compares those offers individually.
 
-Beyond the MVP, the vision includes new goods, used goods, door-to-door flights, and food delivery. These are future verticals, not promised integrations. For flights, departures that violate constraints are excluded first; for food, the same basket is compared while respecting actual coverage and applicable promotions. See [the proposal](Product-Proposal#2-product-verticals) for details and limitations.
+## Start here
 
-## Documentation and GitHub
+- [Guided Shopping UX](Guided-Shopping-UX): stages, modal behaviour and acceptance criteria.
+- [Selection Logic](Selection-Logic): soft preferences, TopK, feedback and match scores.
+- [Architecture](Architecture): how the components support this loop.
+- [Gaming PC Demo](Gaming-PC-Demo): original deck, walkthrough and illustrative screens.
 
-For a high-level view of the expected system, see [Architecture](Architecture).
+## Supporting material
 
-The README and `docs/` are the source of truth: versionable, readable outside GitHub, and reviewable through pull requests; application code can live alongside them later. A Wiki has history separate from the repository and a less natural review workflow; availability for private repositories depends on the plan. Organization Projects are planning views, not documentation. Pages, Discussions, Issues/Projects, and an organization profile can be considered later without automatically creating sites, wikis, or boards. See [documentation choices](Product-Proposal#12-github-documentation).
+[Reference and backlog](Reference-and-Backlog) contains source/API investigations, optional audio, technical notes, future ideas and the historical proposal. These are separate from the agreed core flow.
 
-## Meta hackathon
-
-The “Build for Your World” theme fits an assistant that turns everyday constraints into understandable choices. Models, partner credits, the deadline, and required checks are covered: with sources and caveats: in the [hackathon section](Product-Proposal#10-meta-hackathon-and-inference-providers). Participation and team eligibility are not assumed.
-
-## Status and contributions
-
-This repository contains project documentation only; it is not a commitment to release. Before implementation, validate data access, terms of use, account/model access, privacy, event rules, and connector feasibility. Do not add credentials, personal data, or unverified offers.
-
-## Audio
-
-See [[Audio: STT and TTS|Audio]] for service-side transcription with Modal or ElevenLabs and text-to-speech options, including Edge.
-
-## Selection logic
-
-See [[Product Selection Logic|Selection-Logic]] for profiles, clarification, source selection, feasibility filtering and explainable recommendations.
-
-## Guided shopping experience
-
-See [[Guided Shopping UX|Guided-Shopping-UX]] for the gaming-PC journey: interactive requirements, progressive product cards, retailer badges, rejection feedback, adaptive highlighting and final seller comparison.
-
-## Demo materials
-
-See [[Gaming PC Demo: Slides and Video|Gaming-PC-Demo]] for the original 13-slide PowerPoint, inline walkthrough preview and visual slide gallery.
-
-## Risks and opportunities
-
-See [[Pain Points and Opportunities|Pain-Points-and-Opportunities]] for scraping limits, seller/source validation, live-data assumptions, image search, candidate APIs and background discovery.
+[Source repository](https://github.com/meta-hackers/fairbuy). This update changes the wiki only; it does not claim that repository documentation or application code has been synchronized.

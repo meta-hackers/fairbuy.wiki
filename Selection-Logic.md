@@ -1,158 +1,53 @@
 # Product Selection Logic
 
-> Proposed decision process, not an implemented system. AI helps clarify needs and extract evidence; deterministic rules enforce constraints and calculate comparisons. The user makes the final purchase decision.
+> Current product decisions, 29 October 2026. This supersedes the earlier feasibility-first filtering approach. [Guided Shopping UX](Guided-Shopping-UX) defines the user journey.
 
-## End-to-end flow
+## Preferences drive retrieval and ranking
 
-```mermaid
-flowchart TD
-    Profile[Reusable profile] --> Request[Structured shopping request]
-    Request --> Questions[Targeted clarification]
-    Questions --> Sources[Select supported sources]
-    Sources --> Collect[Collect and normalize candidates]
-    Collect --> Filter[Apply hard constraints]
-    Filter --> Rank[Compare feasible options]
-    Rank --> Explain[Explain recommendations and uncertainty]
-    Explain --> User[User reviews and decides]
-```
+Ask extracts a provisional brief from chat. Configure lets the user review it and add price limits. Store goals, desired attributes, price range/currency and relevant context as **soft preferences**, with their origin (chat, user edit or dismissal feedback).
 
-## 1. Reusable user profile
+There is no hard-constraint stage for user requirements. An above-budget product or a product missing a preferred feature may still be useful and should be scored and explained as a compromise. Do not silently convert words such as “required” into an exclusion filter in this agreed design.
 
-With consent, store a default city, approximate location, preferred language/currency, transport options, maximum pickup travel time, and relevant preferences such as acceptance of used products. Allow the user to override any default for each request.
+Data validity is different from preference fit: deduplication, exact-variant grouping, unavailable-source handling and honest treatment of missing evidence still matter. Never fabricate offers or describe an incompatible feature as compatible simply because the product is ranked.
 
-Do not require a full street address at registration. City/postcode or a coarse location is generally sufficient for discovery. Ask for a precise delivery address or travel origin only when required for availability, accurate shipping costs, or route estimates. Saving it should be optional, editable, deletable, and isolated to the account. A precise address is not needed by every connector and must not be sent indiscriminately to providers.
+## Progressive TopK discovery
 
-Application defaults are not observations: confirm that the stored location and constraints apply to the current request.
+1. Search available supported sources using the reviewed brief.
+2. Normalize product identity, variant, condition, attributes and retailer offers.
+3. Group only genuinely comparable offers and derive their observed price range.
+4. Rank candidates by fit and return the best available K progressively.
+5. Include lower-scoring compromises rather than reducing the list to exact matches only.
 
-## 2. Build a structured request
+K is not fixed by the current decisions; five is an illustrative shortlist size. If fewer real candidates are available, show the available results and coverage limits rather than inventing the remainder. TopK means best among candidates retrieved, not a claim of exhaustive market coverage.
 
-| Field | Laptop example |
-|---|---|
-| Goal/use case | Software development |
-| Mandatory features | At least 16 GB RAM; required software compatibility |
-| Strict constraints | Maximum total budget and latest delivery date |
-| Preferred budget | Desired spending level, distinct from a hard ceiling |
-| Nice-to-have features | Low weight, battery life, screen quality |
-| Condition | New, refurbished, used, or a permitted combination |
-| Logistics | Delivery or pickup within 30 minutes |
-| Preferences | Warranty, returns, convenience versus savings |
+## Match percentage and labels
 
-Capture which requirements are mandatory, optional or unknown. Do not silently turn preferences into hard filters or relax a strict constraint.
+Each result has a recommendation-style **0–100% fit score**, optionally accompanied by Strong match, Good match or Poor match. The score represents adherence to the current preferences, not a probability of satisfaction, factual confidence or a guarantee of quality.
 
-## 3. Ask targeted questions
+The exact formula, weights, normalization and label thresholds remain to be defined. An explainable weighted preference score is a possible implementation, not a decision already made. Whatever implementation is chosen must:
 
-After the initial input, ask only questions likely to change the recommendation. Use category-specific question templates, with AI adapting wording and extracting answers.
+- Account for budget and feature deviations without turning them into automatic exclusions.
+- Keep percentages, labels and explanations consistent.
+- Never reward missing evidence as a satisfied preference; show important unknowns separately.
+- Recalculate against the updated preference set after feedback, including already visible cards.
+- Record the preference/evaluation version so changes can be explained.
 
-- **Laptop:** workloads, operating system, portability and screen size.
-- **Used goods:** acceptable wear, missing accessories, inspection and pickup flexibility.
-- **Food:** portions, allergies, dietary requirements, basket and delivery deadline.
-- **Flights:** dates, baggage, departure/arrival flexibility, earliest departure from home and transfer tolerance.
+## Personalized explanations
 
-Prioritize blocking questions. An initial search may reveal a new uncertainty; ask a follow-up only when resolving it materially affects feasibility or ranking. Let the user correct the brief before comparison.
+Lead with why this product suits the specific user: “I thought you would like this because you asked for…” Link supported attributes to stated goals rather than generating generic promotional copy.
 
-## 4. Curate supported sources
+Then disclose material tradeoffs: above budget, less RAM, heavier than preferred or unknown delivery details. A high aggregate score must not conceal an important mismatch. Price comparisons identify whether ranges include shipping and which offers were checked.
 
-Maintain a registry of **supported sources**, not a promise of scam-free websites. Established marketplaces can still contain fraudulent sellers or misleading listings.
+## Learn updates the request
 
-Each registry entry should describe:
+A completed dismissal requires a reason, selected from contextual suggestions or entered as free text. Cancel does not dismiss the product.
 
-- Country and delivery/service regions.
-- Supported categories and source type: retailer, marketplace, restaurant or delivery platform.
-- Permitted access method: official API, explicitly permitted retrieval, or user-provided listing.
-- Currency, freshness policy, access status and known limitations.
-- Required location precision and seller-level checks.
+Interpret the reason into an editable soft preference, update the brief, recompute matches and explanations, and refine/continue the search. A reason such as “too expensive” increases price sensitivity; it does not introduce a new hard ceiling. A model-level dislike must not silently become a brand-wide rule.
 
-Use country-level sources plus city-level services, rather than duplicating national retailers per city. Check actual delivery coverage for each request. Do not bypass login, access restrictions or platform terms. Source registry inclusion does not prove an integration is available or implemented.
+Prevent stale results from an earlier preference version from overwriting the latest ranking. Keep dismissed products out of the current shortlist unless restored. Technical choices such as debouncing, caching and bounded retrieval are implementation details.
 
-### Geographic pilot proposal
+## Product choice versus offer choice
 
-| City | Country | Candidate scope to validate |
-|---|---|---|
-| Milan | Italy | New/used electronics sources, local pickup and later food services |
-| Santiago | Chile | Local retailers/marketplaces, delivery coverage and CLP pricing |
-| Zürich | Switzerland | Swiss retailers/marketplaces, CHF pricing and local pickup |
+Discover ranks products and shows their retailer price ranges. Buy compares all retrieved offers for the chosen exact product/variant/condition, with individual prices and available shipping, insurance and payment information. Unknown costs remain unknown; a subtotal is not a confirmed final payable total.
 
-These are proposed pilot locations, not a confirmed source inventory. Ricardo is a candidate Swiss marketplace, subject to permitted access and coverage checks. No other platform or shop is assumed integrated.
-
-Start with one city and one category working end-to-end; teammates can validate the remaining city configurations in parallel. Maintain a small useful source directory, not an exhaustive list of every shop. Cross-border shopping, import duties and currency conversion are additional scope, not a hidden assumption.
-
-## 5. Retrieve and normalize candidates
-
-Represent each candidate using the exact model/variant, category attributes, condition, seller, item price, fees, shipping or pickup expenses, availability, warranty/returns, source URL and retrieval timestamp. Attach evidence to important fields and distinguish seller claims from independent verification.
-
-Deduplicate the same listing. Group offers for an identical product separately from alternative products with different specifications. Do not compare incompatible variants as if they were the same item.
-
-Missing values remain unknown. Model confidence is not proof. A promising candidate with unknown shipping cost or battery condition may require clarification, an explicit estimate/range, or placement in a separate needs-verification group.
-
-## 6. Apply hard constraints first
-
-Classify candidates as:
-
-1. **Verified feasible:** all mandatory requirements have adequate supporting evidence.
-2. **Needs verification:** a mandatory requirement or decisive cost is unknown.
-3. **Excluded:** a mandatory requirement is known to fail, with a reason.
-
-Examples of exclusion: incompatible specifications, known total cost above a strict ceiling, delivery too late, pickup travel beyond the allowed limit, or confirmed unavailability at the destination. A known subtotal below budget does not establish that an unknown final total meets the budget.
-
-For flights, calculate the required departure from home, transfers and airport buffers before ranking. If the user cannot leave before 07:00, exclude itineraries that require it, regardless of the airfare.
-
-If nothing qualifies, explain the blocking constraints and ask what the user would relax. Never change the budget, mandatory features or timing automatically.
-
-## 7. Calculate comparable costs
-
-**Known monetary cost = item price + mandatory fees + shipping or pickup expenses + required accessories.**
-
-Show components and any missing amount. A subtotal is a lower bound, not a guaranteed final price. Treat uncertain repairs as a disclosed estimate/range rather than a precise invented charge. Use consistent currency and tax bases; disclose any conversion rate and timestamp.
-
-Show travel time separately from money. Only monetize time if the user chooses a value of time, and count each component once. Distinguish delivery from pickup scenarios to avoid charging both alternatives together.
-
-## 8. Rank feasible options transparently
-
-Compare total cost, fit with nice-to-haves, condition, warranty/returns and convenience. Use category-specific, versioned rules and user-confirmed priorities. Define normalization clearly so cheaper cost improves the relevant score and missing values are not rewarded.
-
-Keep **evidence quality separate from product quality**. Do not let a high score compensate for a failed mandatory requirement. Identify dominated options where another candidate is no worse on all relevant dimensions and better on at least one, while retaining visibility when evidence is uncertain.
-
-Prefer a small set of meaningful recommendations:
-
-- **Best overall fit:** strongest match to the user's stated priorities.
-- **Lowest total cost:** cheapest sufficiently verified feasible alternative.
-- **Best convenience / lower-risk option:** a different tradeoff where supported by evidence, not a safety guarantee.
-
-Labels may refer to the same candidate. Do not manufacture three different winners. Explain coverage limits: “best among the supported sources checked”, not “best anywhere”.
-
-### Illustrative explanation
-
-> Synthetic example: the used laptop saves EUR 100, but battery condition is unknown and pickup takes 50 minutes. If pickup is strictly limited to 30 minutes, exclude it. If that limit is flexible, show it as a tradeoff, with battery condition still requiring verification.
-
-## 9. Handle uncertainty and refresh
-
-If plausible missing costs or uncertain attributes could reverse the ranking, say so and request the decisive information. Explain what would change the recommendation. Show source freshness and refresh price/availability before the user proceeds independently to a seller.
-
-Expose partial failures and unavailable sources. Do not silently substitute fixtures for live offers or imply complete market coverage. Preserve the user's reviewed brief and comparison version so changes can be explained.
-
-## 10. Category-specific policies
-
-- **New goods:** compatibility, exact variant, delivered cost, returns, warranty and support.
-- **Used goods:** visible versus claimed condition, missing accessories, seller signals, pickup travel and uncertainty. Images cannot certify technical condition or authenticity.
-- **Food:** compare equivalent baskets including fees, minimum order, location-specific availability and actually applicable promotions. Unknown allergen information is not proof of safety; seek explicit confirmation from the source when necessary.
-- **Flights:** door-to-door timing and costs, baggage, transfers, buffers, local time zones and earliest home departure. Booking is outside the MVP.
-
-## 11. Suggested MVP and data structure
-
-Begin with new/used electronics in one pilot city, using user-submitted listings and one legitimate connector if available. Additional cities and categories are configurations and validation work, not automatically working integrations.
-
-Conceptual records:
-
-- `user_preferences`: defaults and consent, with precise addresses stored separately when saved.
-- `shopping_requests`: reviewed goals, hard constraints, preferences and per-request location.
-- `source_registry`: supported regions, categories, access methods and coverage status.
-- `candidates` and `evidence`: normalized offers, claims, sources, timestamps and missing values.
-- `evaluations`: feasibility status, exclusion reasons, cost breakdown, ranking version and explanations.
-
-AI interprets requests and extracts data. Backend rules handle validation, feasibility, arithmetic and ranking. No autonomous purchases, seller contacts or booking actions are introduced by this design.
-
-See [[Product Proposal|Product-Proposal]], [[Architecture]] and [[Audio: STT and TTS|Audio]].
-
-## Interactive discovery and feedback
-
-See [[Guided Shopping UX|Guided-Shopping-UX]] for the proposed interface and feedback loop. Explicit feedback updates editable preferences or confirmed hard constraints; feasibility checks run again before ranking.
+Source access, profile/location handling and comparable-cost notes are in [Technical Reference](Technical-Reference). Integration investigations are in [Reference and Backlog](Reference-and-Backlog).

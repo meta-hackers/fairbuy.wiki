@@ -1,1 +1,1 @@
-FairBuy is a product concept, not a working application. [Source Markdown](https://github.com/meta-hackers/fairbuy)
+[Current product flow](https://github.com/meta-hackers/fairbuy/wiki/Guided-Shopping-UX) · [Reference and backlog](https://github.com/meta-hackers/fairbuy/wiki/Reference-and-Backlog) · [Source repository](https://github.com/meta-hackers/fairbuy)

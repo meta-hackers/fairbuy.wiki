@@ -1,5 +1,7 @@
 # Modal Whisper Setup: Render Authentication and Deployment
 
+> **Optional supporting scope.** This technical exploration is not required by the current [Ask → Configure → Discover ↔ Learn → Buy flow](Guided-Shopping-UX). See [Reference and Backlog](Reference-and-Backlog).
+
 > Implementation guide, not a deployed or tested service. Documentation checked on 26 October 2026. No credentials are included. Do not run deployment commands until the team has approved compute usage and verified credits/billing.
 
 ## 1. Target design
